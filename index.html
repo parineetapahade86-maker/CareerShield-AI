@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerShield AI — Career Intelligence Mentor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { 
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(1200px 800px at 85% -10%, rgba(20,184,166,0.18), transparent 60%),
+                radial-gradient(900px 700px at -15% 30%, rgba(59,130,246,0.12), transparent 55%),
+                #0a0f1c;
+  }
+  .glass {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .grid-bg {
+    background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .radar-grid {
+    background-image: linear-gradient(rgba(20,184,166,0.08) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(20,184,166,0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask: radial-gradient(circle at center, black 68%, transparent 72%);
+    -webkit-mask: radial-gradient(circle at center, black 68%, transparent 72%);
+  }
+  .orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1px solid rgba(20,184,166,0.08);
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    animation: spin linear infinite;
+  }
+  .dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+  @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @keyframes pulse-glow { 0%,100% { opacity: .6 } 50% { opacity: 1 } }
+  .sweep {
+    position: absolute;
+    inset: 0;
+    animation: spin 4s linear infinite;
+    animation-play-state: paused;
+  }
+  .sweep::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 999px;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(20,184,166,0.0) 280deg, rgba(20,184,166,0.35) 340deg, rgba(20,184,166,0.6) 360deg);
+    mask: radial-gradient(circle, transparent 56px, black 58px);
+    -webkit-mask: radial-gradient(circle, transparent 56px, black 58px);
+  }
+  .scanning .sweep { animation-play-state: running; }
+  .scanning .orbit { animation-play-state: running !important; }
+  .orbit { animation-play-state: paused; }
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.06) 40%, transparent 60%);
+    transform: translateX(-100%);
+    animation: shimmer 2.2s infinite;
+  }
+  @keyframes shimmer { 100% { transform: translateX(200%); } }
+</style>
+</head>
+<body class="text-white min-h-screen">
+  <div class="absolute inset-0 pointer-events-none opacity-[0.03]" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iMSIgZmlsbD0id2hpdGUiLz48L3N2Zz4=')"></div>
+  
+  <header class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+    <div class="flex items-start sm:items-center justify-between gap-4 flex-col sm:flex-row">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-b from-teal-400/20 to-teal-600/20 border border-teal-400/30 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1),0_8px_20px_-8px_rgba(20,184,166,0.5)]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2l8 4v5c0 5.25-3.5 9.74-8 11-4.5-1.26-8-5.75-8-11V6l8-4z" stroke="#2dd4bf" stroke-width="1.5" fill="rgba(45,212,191,0.15)"/>
+            <path d="M9 12l2 2 4-4" stroke="#5eead4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-[22px] leading-none font-extrabold tracking-tight">CareerShield AI</h1>
+          <p class="text-[13px] text-slate-400 mt-1">Career intelligence mentor for the AI era</p>
+        </div>
+      </div>
+      <div class="shimmer inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2a1f0f] border border-amber-500/20 text-amber-200/90 text-xs font-medium shadow-[0_0_30px_-10px_rgba(245,158,11,0.5)]">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+        Youth Code x AI Challenge MVP
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-6 lg:gap-7 items-start">
+      
+      <!-- LEFT CARD -->
+      <section class="glass bg-[#0f172a]/70 border border-white/[0.08] rounded-[28px] p-6 sm:p-8 shadow-[0_20px_80px_-30px_rgba(0,0,0,0.8)]">
+        <div class="inline-flex items-center gap-2">
+          <span class="text-[11px] font-semibold tracking-widest text-teal-300/90 uppercase">Future-Ready Career Scan</span>
+          <span class="w-1 h-1 rounded-full bg-teal-400/60"></span>
+        </div>
+        <h2 class="mt-3 text-[32px] sm:text-[40px] font-extrabold leading-[1.1] tracking-tight">
+          Know your risk.<br>Build your next move.
+        </h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-slate-300/90 max-w-[560px]">
+          Enter a job title, job description, or resume text. CareerShield AI turns it into an automation risk score, safer skills, career alternatives, and a practical 30-day plan.
+        </p>
+
+        <div class="mt-8 space-y-5">
+          <div>
+            <label class="block text-[13px] text-slate-300 mb-2 font-medium">Job title or target role</label>
+            <div class="relative group">
+              <input id="jobTitle" type="text" placeholder="Software Tester" class="w-full bg-[#0b1220]/80 border border-white/10 focus:border-teal-500/50 focus:ring-4 focus:ring-teal-500/10 rounded-2xl px-4 py-3.5 text-[15px] outline-none transition placeholder-slate-500">
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1.5">
+                <button data-fill="Software Tester" class="chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">QA</button>
+                <button data-fill="Content Writer" class="chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">Writer</button>
+                <button data-fill="UX Designer" class="chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">Design</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[13px] text-slate-300 mb-2 font-medium">Job description or resume text</label>
+            <textarea id="jobDesc" placeholder="Paste a job description, responsibilities, or resume summary..." class="w-full h-[148px] bg-[#0b1220]/80 border border-white/10 focus:border-teal-500/50 focus:ring-4 focus:ring-teal-500/10 rounded-2xl px-4 py-3.5 text-[14px] leading-relaxed outline-none transition placeholder-slate-500 resize-none"></textarea>
+            <div class="flex items-center justify-between mt-2">
+              <p class="text-[12px] text-slate-500">We analyze tasks, tools, and outcomes — not just keywords.</p>
+              <span id="charCount" class="text-[11px] text-slate-500">0 chars</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button id="scanBtn" class="group relative inline-flex items-center justify-center gap-2 bg-teal-500 hover:bg-teal-400 text-[#00201c] font-semibold rounded-2xl px-6 py-3.5 transition-all shadow-[0_10px_30px_-10px_rgba(20,184,166,0.6)] hover:shadow-[0_14px_40px_-10px_rgba(20,184,166,0.7)] active:scale-[0.98] w-full sm:w-auto">
+              <svg class="w-4 h-4 transition-transform group-hover:rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+              Scan Career Risk
+            </button>
+            <button id="demoBtn" class="inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 rounded-2xl px-5 py-3.5 text-[14px] font-medium transition w-full sm:w-auto">
+              Try demo data
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/5 flex flex-wrap gap-3 text-[12px] text-slate-400">
+          <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Private by design</div>
+          <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span> No signup needed</div>
+          <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Built for students</div>
+        </div>
+      </section>
+
+      <!-- RIGHT CARD -->
+      <section class="glass bg-[#0f172a]/60 border border-white/[0.08] rounded-[28px] p-6 sm:p-8 shadow-[0_20px_80px_-30px_rgba(0,0,0,0.8)] relative overflow-hidden">
+        <div class="absolute inset-0 grid-bg opacity-[0.25] pointer-events-none"></div>
+        <div class="relative">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[15px] font-semibold tracking-wide text-slate-200">Signal scan</h3>
+            <div id="status" class="flex items-center gap-1.5 text-[12px] text-slate-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.5)]"></span>
+              Ready
+            </div>
+          </div>
+
+          <div id="radarWrap" class="relative w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] mx-auto my-8 sm:my-10">
+            <div class="absolute inset-0 rounded-full bg-teal-500/5 blur-3xl"></div>
+            <div class="absolute inset-0 radar-grid rounded-full"></div>
+            <div class="absolute inset-0 rounded-full border border-teal-900/40"></div>
+            <div class="absolute inset-[22px] rounded-full border border-teal-900/60"></div>
+            <div class="absolute inset-[44px] rounded-full border border-teal-800/50"></div>
+            <div class="absolute inset-[66px] rounded-full border border-teal-800/30"></div>
+            
+            <div class="sweep" id="sweep"></div>
+            
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <div class="w-[72px] h-[72px] rounded-full bg-[#07121f] border border-teal-400/30 shadow-[0_0_40px_rgba(20,184,166,0.25),inset_0_0_20px_rgba(20,184,166,0.15)] flex items-center justify-center">
+                <div class="w-[52px] h-[52px] rounded-full bg-gradient-to-b from-teal-400/20 to-teal-600/10 border border-teal-300/20 flex items-center justify-center">
+                  <span class="text-[15px] font-bold tracking-widest text-teal-200">AI</span>
+                </div>
+              </div>
+              <div class="absolute inset-0 rounded-full bg-teal-400/20 blur-2xl animate-pulse"></div>
+            </div>
+
+            <!-- orbits -->
+            <div class="orbit" style="width:260px;height:260px;animation-duration:14s">
+              <div class="dot bg-amber-300" style="color:#fcd34d"></div>
+            </div>
+            <div class="orbit" style="width:216px;height:216px;animation-duration:11s;animation-direction:reverse">
+              <div class="dot bg-sky-400" style="color:#38bdf8; top:auto; bottom:-4px"></div>
+            </div>
+            <div class="orbit" style="width:172px;height:172px;animation-duration:9s">
+              <div class="dot bg-rose-400" style="color:#fb7185; left:auto; right:15%"></div>
+            </div>
+            <div class="orbit" style="width:128px;height:128px;animation-duration:7s;animation-direction:reverse">
+              <div class="dot bg-emerald-400" style="color:#34d399"></div>
+            </div>
+          </div>
+
+          <div id="idleState" class="text-center -mt-2">
+            <p class="text-[13px] text-slate-400">Run a scan to see automation risk, safer skills, and a 30-day plan.</p>
+          </div>
+
+          <div id="results" class="hidden relative space-y-5">
+            <!-- Risk Score -->
+            <div class="grid grid-cols-1 md:grid-cols-[1.1fr_1.9fr] gap-4">
+              <div class="bg-[#0b1220]/70 border border-white/5 rounded-2xl p-5">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-[11px] uppercase tracking-widest text-slate-400 font-medium">Automation Risk</p>
+                    <div class="flex items-baseline gap-3 mt-2">
+                      <span id="riskScore" class="text-[48px] leading-none font-extrabold tracking-tight">0</span>
+                      <span id="riskBadge" class="text-[11px] px-2 py-1 rounded-full font-medium border">—</span>
+                    </div>
+                  <div id="riskIcon" class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center"></div>
+                </div>
+                <div class="mt-4 h-2 w-full bg-[#0a0f1c] rounded-full overflow-hidden border border-white/5">
+                  <div id="riskBar" class="h-full w-0 rounded-full transition-all duration-1000 ease-out"></div>
+                </div>
+                <p id="riskSummary" class="text-[12px] text-slate-400 mt-3 leading-snug"></p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-[#0b1220]/70 border border-white/5 rounded-2xl p-5">
+                  <h4 class="text-[13px] font-semibold text-rose-200/90 flex items-center gap-1.5">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                    Top At-Risk Tasks
+                  </h4>
+                  <ul id="riskTasks" class="mt-3 space-y-2 text-[13px] text-slate-300"></ul>
+                </div>
+                <div class="bg-[#0b1220]/70 border border-white/5 rounded-2xl p-5">
+                  <h4 class="text-[13px] font-semibold text-emerald-200/90 flex items-center gap-1.5">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Safer Human Skills
+                  </h4>
+                  <ul id="safeSkills" class="mt-3 space-y-2 text-[13px] text-slate-300"></ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alternatives -->
+            <div class="bg-[#0b1220]/50 border border-white/5 rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-[13px] font-semibold text-slate-200">Career Alternatives</h4>
+                <span class="text-[11px] text-slate-500">match % = skills overlap</span>
+              </div>
+              <div id="alternatives" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3"></div>
+            </div>
+
+            <!-- 30 Day Plan -->
+            <div class="bg-[#0b1220]/50 border border-white/5 rounded-2xl p-5">
+              <h4 class="text-[13px] font-semibold text-slate-200 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-lg bg-teal-500/15 border border-teal-400/20 flex items-center justify-center">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.5"><path d="M5 12h14M12 5v14"/></svg>
+                </span>
+                30-Day Action Plan
+              </h4>
+              <div id="plan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="copyBtn" class="text-[12px] px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">Copy summary</button>
+              <button id="resetBtn" class="text-[12px] px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">New scan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="text-center text-[11px] text-slate-600 mt-10">CareerShield AI is a demo for education purposes. Results are simulated guidance, not career advice.</p>
+  </main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const jobTitle = $('#jobTitle');
+const jobDesc = $('#jobDesc');
+const scanBtn = $('#scanBtn');
+const demoBtn = $('#demoBtn');
+const statusEl = $('#status');
+const resultsEl = $('#results');
+const idleState = $('#idleState');
+const radarWrap = $('#radarWrap');
+const sweep = $('#sweep');
+const charCount = $('#charCount');
+
+jobDesc.addEventListener('input', () => {
+  charCount.textContent = `${jobDesc.value.length} chars`;
+});
+
+document.querySelectorAll('.chip').forEach(b => {
+  b.addEventListener('click', () => {
+    jobTitle.value = b.dataset.fill;
+    jobTitle.focus();
+  });
+});
+
+demoBtn.addEventListener('click', () => {
+  jobTitle.value = 'Software Tester';
+  jobDesc.value = 'Execute manual test cases, run regression suites, log bugs in JIRA, verify fixes, create test data, follow test plans, report daily status.';
+  charCount.textContent = `${jobDesc.value.length} chars`;
+  doScan();
+});
+
+scanBtn.addEventListener('click', doScan);
+
+$('#resetBtn')?.addEventListener('click', () => {
+  resultsEl.classList.add('hidden');
+  idleState.classList.remove('hidden');
+  setStatus('Ready', 'emerald');
+  jobTitle.value = '';
+  jobDesc.value = '';
+  charCount.textContent = '0 chars';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('#copyBtn')?.addEventListener('click', async () => {
+  const text = buildSummaryText();
+  try {
+    await navigator.clipboard.writeText(text);
+    $('#copyBtn').textContent = 'Copied!';
+    setTimeout(() => $('#copyBtn').textContent = 'Copy summary', 1500);
+  } catch {}
+});
+
+function setStatus(label, color = 'emerald') {
+  const dot = `<span class="w-2 h-2 rounded-full bg-${color}-400 shadow-[0_0_10px_rgba(52,211,153,0.5)] ${label === 'Scanning...' ? 'animate-pulse' : ''}"></span>`;
+  statusEl.innerHTML = `${dot}${label}`;
+}
+
+function doScan() {
+  const title = jobTitle.value.trim();
+  const desc = jobDesc.value.trim();
+  if (!title && !desc) {
+    jobTitle.classList.add('ring-2','ring-rose-500/50');
+    setTimeout(() => jobTitle.classList.remove('ring-2','ring-rose-500/50'), 800);
+    jobTitle.focus();
+    return;
+  }
+
+  setStatus('Scanning...', 'amber');
+  radarWrap.classList.add('scanning');
+  scanBtn.disabled = true;
+  scanBtn.innerHTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" opacity="0.2"/><path d="M22 12a10 10 0 0 1-10 10"/></svg> Analyzing...`;
+  resultsEl.classList.add('hidden');
+  idleState.classList.add('hidden');
+
+  setTimeout(() => {
+    const data = getMockData(title.toLowerCase(), desc.toLowerCase());
+    renderResults(data);
+    radarWrap.classList.remove('scanning');
+    setStatus('Complete', 'teal');
+    scanBtn.disabled = false;
+    scanBtn.innerHTML = `<svg class="w-4 h-4 transition-transform group-hover:rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Scan Career Risk`;
+    resultsEl.classList.remove('hidden');
+    if (window.innerWidth < 1024) {
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 1850);
+}
+
+function getMockData(title, desc) {
+  const t = title || '';
+  const d = desc || '';
+
+  if (t.includes('test') || t.includes('qa') || d.includes('test case') || d.includes('regression')) {
+    return {
+      role: 'Software Tester / QA',
+      score: 78,
+      level: 'High',
+      summary: 'Heavy on repeatable checks and scripted verification — areas where AI agents and auto-test generators are advancing fast.',
+      atRisk: ['Manual test case execution', 'Regression checklist runs', 'Basic bug reporting & templating'],
+      safe: ['Test strategy & risk-based planning', 'AI-assisted QA architecture', 'Exploratory testing with user empathy'],
+      alternatives: [
+        { role: 'QA Automation Engineer', match: 92, why: 'Playwright/Cypress + AI' },
+        { role: 'Product Manager (Quality)', match: 85, why: 'Own quality strategy' },
+        { role: 'Developer Experience Engineer', match: 79, why: 'Build testing tools' },
+      ],
+      plan: [
+        { week: 1, title: 'Automation Basics', task: 'Learn Playwright basics + AI test generation (3 hrs). Build 5 auto-tests.' },
+        { week: 2, title: 'Portfolio Build', task: 'Create 1 repo: AI-assisted test suite with CI. Document approach.' },
+        { week: 3, title: 'Strategy Shift', task: 'Write 2 risk-based test plans. Shadow a PM on prioritization.' },
+        { week: 4, title: 'Ship & Apply', task: 'Publish case study on LinkedIn. Apply to 5 automation/QA roles.' },
+      ]
+    };
+  }
+
+  if (t.includes('writer') || t.includes('content') || t.includes('copy') || d.includes('blog') || d.includes('seo')) {
+    return {
+      role: 'Content Writer',
+      score: 65,
+      level: 'Medium-High',
+      summary: 'Generative AI covers first drafts and SEO filler. Human edge is original research, voice, and strategy.',
+      atRisk: ['SEO blog generation', 'Product description rewrites', 'Social caption variants'],
+      safe: ['Original interviews & research', 'Brand voice & storytelling', 'Content strategy & measurement'],
+      alternatives: [
+        { role: 'Content Strategist', match: 89, why: 'Own narrative & funnels' },
+        { role: 'UX Writer', match: 83, why: 'Product microcopy' },
+        { role: 'Research Analyst', match: 76, why: 'Synthesize insights' },
+      ],
+      plan: [
+        { week: 1, title: 'Research Sprint', task: 'Interview 3 users. Publish 1 insight thread with data.' },
+        { week: 2, title: 'Voice System', task: 'Build a brand voice guide + 10 before/after rewrites.' },
+        { week: 3, title: 'Strategy Piece', task: 'Ship 1 pillar article with original data/visuals.' },
+        { week: 4, title: 'Portfolio', task: 'Package 3 case studies. Pitch 5 startups for UX writing.' },
+      ]
+    };
+  }
+
+  if (t.includes('design') || t.includes('ux') || t.includes('ui') || d.includes('figma')) {
+    return {
+      role: 'UX/UI Designer',
+      score: 52,
+      level: 'Medium',
+      summary: 'AI speeds up production, but taste, systems thinking, and research remain human advantages.',
+      atRisk: ['Template UI production', 'Icon/resizing busywork', 'Basic wireframe variations'],
+      safe: ['Design systems leadership', 'User research & synthesis', 'Product strategy & storytelling'],
+      alternatives: [
+        { role: 'Product Designer', match: 91, why: 'End-to-end ownership' },
+        { role: 'Design Technologist', match: 84, why: 'Figma + code + AI' },
+        { role: 'UX Researcher', match: 78, why: 'Human insights' },
+      ],
+      plan: [
+        { week: 1, title: 'System Audit', task: 'Audit a product’s design system. Propose 5 improvements.' },
+        { week: 2, title: 'Research', task: 'Run 5 user interviews. Synthesize into journey map.' },
+        { week: 3, title: 'Prototype', task: 'Ship interactive prototype solving top pain.' },
+        { week: 4, title: 'Showcase', task: 'Write case study. Post on portfolio + LinkedIn.' },
+      ]
+    };
+  }
+
+  if (t.includes('data') || t.includes('analyst') || d.includes('excel') || d.includes('sql')) {
+    return {
+      role: 'Data Analyst',
+      score: 61,
+      level: 'Medium',
+      summary: 'Routine reporting is automatable. Edge is framing questions, causal thinking, and stakeholder influence.',
+      atRisk: ['Recurring dashboards', 'Basic SQL pulls', 'Standard Excel reporting'],
+      safe: ['Problem framing & metrics design', 'Causal inference & experimentation', 'Storytelling with data'],
+      alternatives: [
+        { role: 'Analytics Engineer', match: 88, why: 'Modern data stack' },
+        { role: 'Product Analyst', match: 84, why: 'Experimentation' },
+        { role: 'Data Strategist', match: 77, why: 'Business impact' },
+      ],
+      plan: [
+        { week: 1, title: 'Metrics', task: 'Define north-star + 3 inputs for a product you use.' },
+        { week: 2, title: 'Experiment', task: 'Design A/B test plan with power analysis.' },
+        { week: 3, title: 'Build', task: 'Build dbt model + dashboard. Automate 1 report.' },
+        { week: 4, title: 'Narrative', task: 'Present insights to peers. Publish write-up.' },
+      ]
+    };
+  }
+
+  if (t.includes('developer') || t.includes('engineer') || t.includes('software') || d.includes('javascript') || d.includes('python')) {
+    return {
+      role: 'Software Developer',
+      score: 47,
+      level: 'Medium-Low',
+      summary: 'AI copilots boost output, but architecture, debugging ambiguous systems, and product sense stay human-led.',
+      atRisk: ['Boilerplate CRUD', 'Simple script generation', 'Basic test writing'],
+      safe: ['System design & architecture', 'Debugging complex systems', 'Product-minded engineering'],
+      alternatives: [
+        { role: 'AI Application Engineer', match: 93, why: 'LLM apps & evals' },
+        { role: 'Platform Engineer', match: 86, why: 'Infra & DX' },
+        { role: 'Tech Lead (Product)', match: 81, why: 'Roadmap + tradeoffs' },
+      ],
+      plan: [
+        { week: 1, title: 'Copilot Mastery', task: 'Rebuild a feature using AI pair-programming. Log prompts.' },
+        { week: 2, title: 'System Design', task: 'Design scalable service. Write ADR + diagram.' },
+        { week: 3, title: 'Evals', task: 'Build eval harness for LLM feature. Measure latency & quality.' },
+        { week: 4, title: 'Launch', task: 'Ship open-source demo. Document decisions.' },
+      ]
+    };
+  }
+
+  // Generic
+  return {
+    role: title ? jobTitle.value : 'Generalist Role',
+    score: 48,
+    level: 'Medium-Low',
+    summary: 'Mix of routine and judgment work. Automate the routine; double down on human judgment.',
+    atRisk: ['Data entry & formatting', 'Routine email responses', 'Basic scheduling & coordination'],
+    safe: ['Complex problem solving', 'Stakeholder management', 'Creative direction'],
+    alternatives: [
+      { role: 'Operations Specialist', match: 82, why: 'Process design' },
+      { role: 'Customer Success Manager', match: 79, why: 'Relationships' },
+      { role: 'Solutions Consultant', match: 75, why: 'Translate needs' },
+    ],
+    plan: [
+      { week: 1, title: 'Automation', task: 'Automate 1 weekly task with AI/no-code.' },
+      { week: 2, title: 'Skill', task: 'Take a short course in comms or data storytelling.' },
+      { week: 3, title: 'Project', task: 'Lead a small cross-functional improvement.' },
+      { week: 4, title: 'Portfolio', task: 'Document impact with metrics. Share internally.' },
+    ]
+  };
+}
+
+function renderResults(data) {
+  $('#riskScore').textContent = data.score;
+  const badge = $('#riskBadge');
+  const bar = $('#riskBar');
+  const icon = $('#riskIcon');
+  const summary = $('#riskSummary');
+
+  let color, bg, border, label = data.level;
+  if (data.score >= 70) {
+    color = 'rgb(244,63,94)'; bg = 'bg-rose-500'; border = 'border-rose-500/30 text-rose-200 bg-rose-500/10';
+    icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`;
+  } else if (data.score >= 45) {
+    color = 'rgb(245,158,11)'; bg = 'bg-amber-500'; border = 'border-amber-500/30 text-amber-200 bg-amber-500/10';
+    icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+  } else {
+    color = 'rgb(16,185,129)'; bg = 'bg-emerald-500'; border = 'border-emerald-500/30 text-emerald-200 bg-emerald-500/10';
+    icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`;
+  }
+
+  badge.textContent = label;
+  badge.className = `text-[11px] px-2 py-1 rounded-full font-medium border ${border}`;
+  bar.className = `h-full rounded-full transition-all duration-1000 ease-out ${bg}`;
+  bar.style.width = '0%';
+  setTimeout(() => bar.style.width = data.score + '%', 100);
+  $('#riskScore').style.color = color;
+  summary.textContent = data.summary;
+
+  $('#riskTasks').innerHTML = data.atRisk.map(t => `<li class="flex items-start gap-2"><span class="mt-[7px] w-1.5 h-1.5 rounded-full bg-rose-400/80"></span><span>${t}</span></li>`).join('');
+  $('#safeSkills').innerHTML = data.safe.map(t => `<li class="flex items-start gap-2"><span class="mt-[7px] w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span><span>${t}</span></li>`).join('');
+
+  $('#alternatives').innerHTML = data.alternatives.map(a => `
+    <div class="group bg-[#0a0f1c]/70 border border-white/5 rounded-xl p-3.5 hover:bg-[#0a0f1c] transition">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[14px] font-semibold text-slate-100 leading-snug">${a.role}</p>
+        <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-teal-500/15 text-teal-200 border border-teal-500/20">${a.match}</span>
+      </div>
+      <p class="text-[12px] text-slate-400 mt-1.5">${a.why}</p>
+    </div>
+  `).join('');
+
+  $('#plan').innerHTML = data.plan.map(p => `
+    <div class="bg-[#0a0f1c]/70 border border-white/5 rounded-xl p-3.5">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[11px] font-bold text-slate-300">${p.week}</span>
+        <p class="text-[13px] font-semibold text-slate-200">${p.title}</p>
+      </div>
+      <p class="text-[12.5px] text-slate-400 mt-2 leading-snug">${p.task}</p>
+    </div>
+  `).join('');
+
+  window.__lastResult = data;
+}
+
+function buildSummaryText() {
+  const d = window.__lastResult;
+  if (!d) return '';
+  return `CareerShield AI — ${d.role}
+Automation Risk: ${d.score}/100 (${d.level})
+${d.summary}
+
+At-Risk Tasks:
+- ${d.atRisk.join('\n- ')}
+
+Safer Human Skills:
+- ${d.safe.join('\n- ')}
+
+Alternatives:
+${d.alternatives.map(a => `- ${a.role} (${a.match}) — ${a.why}`).join('\n')}
+
+30-Day Plan:
+${d.plan.map(p => `Week ${p.week} – ${p.title}: ${p.task}`).join('\n')}`;
+}
+
+// init animation state
+document.querySelectorAll('.orbit').forEach(o => o.style.animationPlayState = 'paused');
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
